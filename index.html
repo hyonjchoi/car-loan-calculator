@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="할부계산기">
+<meta name="theme-color" content="#1240e0">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<title>자동차 할부 계산기</title>
+<style>
+/* VOICE: exact, calm money tool — an engineering datasheet for a car loan
+   IDEA: a dealer's finance worksheet: inputs on the left, the payment stamped large
+   PICTURE: live monthly payment + principal/interest bar + term comparison
+   COLOUR and TYPE: cobalt #1240e0 strip, white, black, pale #eef2ff zones; Space Grotesk numbers, Noto Sans KR text
+   LAYOUT: two columns (inputs | result) stacking under 760px, comparison + schedule below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#eef1fb);--mute:light-dark(#5a6072,#9aa3bd);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d6dcf0,#252d48);--co:#1240e0;--co2:light-dark(#1240e0,#5b7cff);--int:light-dark(#f2a23a,#f2b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,system-ui,"Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+.num{font-family:-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.strip{background:var(--co);color:#fff;padding:calc(18px + env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) 18px max(5vw,16px,env(safe-area-inset-left))}
+body{padding-bottom:env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
+.strip h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.1;font-weight:700;text-wrap:balance}
+.strip p{margin:4px 0 0;opacity:.85;font-size:15px}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{border:1px solid var(--line);border-radius:6px;padding:20px}
+h2{font-size:18px;margin:0 0 14px;font-weight:700}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.full{grid-column:1/-1}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.inp{display:flex;align-items:center;border:1px solid var(--line);border-radius:5px;background:var(--bg);height:46px;padding:0 12px}
+.inp:focus-within{outline:2px solid var(--co2);outline-offset:1px}
+.inp span{color:var(--mute);font-size:15px}
+.inp input{flex:1;border:0;background:transparent;color:var(--ink);font:500 16px -apple-system,system-ui,sans-serif;height:100%;outline:0;padding:0 6px;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;min-width:58px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:5px;font:600 15px -apple-system,system-ui,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}
+.chips button:focus-visible,.reset:focus-visible{outline:2px solid var(--co2);outline-offset:2px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.result{background:var(--zone);border-radius:6px;padding:24px}
+.big{font-size:clamp(44px,8vw,68px);font-weight:700;line-height:1;color:var(--co2);margin:6px 0 4px}
+.sub{color:var(--mute);font-size:15px}
+.bar{display:flex;height:18px;border-radius:3px;overflow:hidden;margin:22px 0 8px;background:var(--line)}
+.bar i{display:block;height:100%;transition:width .3s}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;margin:20px 0 0;font-size:15px}
+dt{color:var(--mute)}dd{margin:0;text-align:right;font-weight:600}
+dl .tot{border-top:1px solid var(--line);padding-top:8px;font-size:16px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right}
+th{font-size:13px;color:var(--mute);font-weight:500}
+th:first-child,td:first-child{text-align:left}
+tr.on td{background:var(--zone);font-weight:700}
+.scroll{overflow-x:auto}
+details{margin-top:22px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.reset{min-height:44px;padding:0 16px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:5px;font:500 14px -apple-system,system-ui,sans-serif;cursor:pointer;margin-top:16px}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px 5px}.fields{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="strip">
+  <h1>자동차 할부 계산기</h1>
+  <p>차량 가격·다운페이·이율·기간을 넣으면 월 납입금이 바로 계산됩니다</p>
+</header>
+
+<main class="band">
+  <div class="grid">
+    <section class="panel" aria-label="입력">
+      <h2>대출 조건</h2>
+      <div class="fields">
+        <div class="full"><label for="price">차량 가격</label><div class="inp"><span>$</span><input id="price" inputmode="decimal" value="35,000"></div></div>
+        <div><label for="down">다운페이</label><div class="inp"><span>$</span><input id="down" inputmode="decimal" value="5,000"></div></div>
+        <div><label for="trade">트레이드인 가치</label><div class="inp"><span>$</span><input id="trade" inputmode="decimal" value="0"></div></div>
+        <div><label for="owed">트레이드인 잔여 대출</label><div class="inp"><span>$</span><input id="owed" inputmode="decimal" value="0"></div></div>
+        <div><label for="tax">세율 (TAVT / 판매세)</label><div class="inp"><input id="tax" inputmode="decimal" value="7"><span>%</span></div></div>
+        <div><label for="fees">기타 수수료 (딜러·등록)</label><div class="inp"><span>$</span><input id="fees" inputmode="decimal" value="800"></div></div>
+        <div><label for="apr">연이율 (APR)</label><div class="inp"><input id="apr" inputmode="decimal" value="6.9"><span>%</span></div></div>
+        <div class="full">
+          <label id="termL">할부 기간</label>
+          <div class="chips" id="terms" role="group" aria-labelledby="termL"></div>
+        </div>
+        <div class="full">
+          <label><input type="checkbox" id="taxFin" checked style="width:18px;height:18px;vertical-align:-3px;margin-right:6px">세금·수수료를 대출에 포함</label>
+          <p class="hint">해제하면 세금·수수료는 계약 시 현금으로 낸다고 계산합니다.</p>
+        </div>
+      </div>
+      <button class="reset" id="reset" type="button">기본값으로</button>
+    </section>
+
+    <section class="result" aria-live="polite">
+      <div class="sub">월 납입금</div>
+      <div class="big num" id="pay">$0</div>
+      <div class="sub" id="paySub"></div>
+      <div class="bar" aria-hidden="true"><i id="bP" style="background:var(--co2)"></i><i id="bI" style="background:var(--int)"></i></div>
+      <div class="legend"><span><b style="background:var(--co2)"></b>원금 <span class="num" id="lP"></span></span><span><b style="background:var(--int)"></b>이자 <span class="num" id="lI"></span></span></div>
+      <dl>
+        <dt>세금</dt><dd class="num" id="oTax"></dd>
+        <dt>대출 원금</dt><dd class="num" id="oLoan"></dd>
+        <dt>총 이자</dt><dd class="num" id="oInt"></dd>
+        <dt>계약 시 현금 지출</dt><dd class="num" id="oCash"></dd>
+        <dt class="tot">총 부담액 (현금 + 할부금)</dt><dd class="num tot" id="oTot"></dd>
+      </dl>
+      <p class="note">예상치입니다. 실제 금액은 대출기관·신용점수·딜러 조건에 따라 다릅니다. 조지아주는 판매세 대신 TAVT(약 7%)가 붙고, 트레이드인 가치만큼 과세 기준이 줄어듭니다.</p>
+    </section>
+  </div>
+</main>
+
+<section class="band" style="padding-top:0">
+  <h2>기간별 비교</h2>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>기간</th><th>월 납입금</th><th>총 이자</th><th>총 할부금</th></tr></thead>
+      <tbody id="cmp"></tbody>
+    </table>
+  </div>
+
+  <details>
+    <summary>연도별 상환 스케줄</summary>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>연차</th><th>납입 원금</th><th>납입 이자</th><th>연말 잔액</th></tr></thead>
+        <tbody id="sched"></tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<script>
+{
+const TERMS=[24,36,48,60,72,84];
+const DEF={price:35000,down:5000,trade:0,owed:0,tax:7,fees:800,apr:6.9,term:60,taxFin:true};
+const ids=['price','down','trade','owed','tax','fees','apr'];
+const $=id=>document.getElementById(id);
+let term=DEF.term;
+const usd=(n,d=0)=>(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const val=id=>{const v=parseFloat($(id).value.replace(/[^0-9.]/g,''));return isFinite(v)?v:0};
+const pmt=(P,r,n)=>P<=0?0:r===0?P/n:P*r/(1-Math.pow(1+r,-n));
+
+function chips(){
+  $('terms').innerHTML=TERMS.map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===term}">${t}개월</button>`).join('');
+}
+
+function calc(){
+  const price=val('price'),down=val('down'),trade=val('trade'),owed=val('owed'),fees=val('fees');
+  const taxR=val('tax')/100,r=val('apr')/100/12,fin=$('taxFin').checked;
+  const tax=Math.max(0,price-trade)*taxR;
+  const base=price-down-trade+owed;
+  const loan=Math.max(0,base+(fin?tax+fees:0));
+  const cash=down+(fin?0:tax+fees);
+  return {price,tax,fees,loan,cash,r,fin};
+}
+
+function render(){
+  const c=calc();
+  const m=pmt(c.loan,c.r,term),totPay=m*term,int=Math.max(0,totPay-c.loan);
+  $('pay').textContent=usd(m,2);
+  $('paySub').textContent=`${term}개월 (${term/12}년) · APR ${val('apr')}%`;
+  const tp=totPay||1;
+  $('bP').style.width=(c.loan/tp*100)+'%';$('bI').style.width=(int/tp*100)+'%';
+  $('lP').textContent=usd(c.loan);$('lI').textContent=usd(int);
+  $('oTax').textContent=usd(c.tax);
+  $('oLoan').textContent=usd(c.loan);
+  $('oInt').textContent=usd(int);
+  $('oCash').textContent=usd(c.cash);
+  $('oTot').textContent=usd(c.cash+totPay);
+
+  $('cmp').innerHTML=TERMS.map(t=>{
+    const p=pmt(c.loan,c.r,t),tot=p*t;
+    return `<tr class="${t===term?'on':''}"><td>${t}개월</td><td class="num">${usd(p,2)}</td><td class="num">${usd(Math.max(0,tot-c.loan))}</td><td class="num">${usd(tot)}</td></tr>`;
+  }).join('');
+
+  let bal=c.loan,rows=[];
+  for(let y=1;y<=Math.ceil(term/12);y++){
+    let pp=0,ip=0;
+    for(let k=0;k<12&&(y-1)*12+k<term;k++){
+      const i=bal*c.r,p=Math.min(bal,m-i);ip+=i;pp+=p;bal-=p;
+    }
+    rows.push(`<tr><td>${y}년차</td><td class="num">${usd(pp)}</td><td class="num">${usd(ip)}</td><td class="num">${usd(Math.max(0,bal))}</td></tr>`);
+  }
+  $('sched').innerHTML=rows.join('');
+  save();
+}
+
+function save(){
+  try{const o={term,taxFin:$('taxFin').checked};ids.forEach(i=>o[i]=val(i));localStorage.setItem('carloan',JSON.stringify(o))}catch(e){}
+}
+function fmt(el){
+  if(el.id==='tax'||el.id==='apr')return;
+  const v=val(el.id);el.value=v.toLocaleString('en-US',{maximumFractionDigits:2});
+}
+function load(o){
+  ids.forEach(i=>{$(i).value=String(o[i]??DEF[i]);fmt($(i))});
+  term=TERMS.includes(o.term)?o.term:DEF.term;
+  $('taxFin').checked=o.taxFin??DEF.taxFin;
+  chips();render();
+}
+
+ids.forEach(i=>{$(i).addEventListener('input',render);$(i).addEventListener('blur',e=>fmt(e.target))});
+$('taxFin').addEventListener('change',render);
+$('terms').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;term=+b.dataset.t;chips();render()});
+$('reset').addEventListener('click',()=>load(DEF));
+
+let saved=null;try{saved=JSON.parse(localStorage.getItem('carloan'))}catch(e){}
+load(saved||DEF);
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+}
+</script>
+</body>
+</html>
