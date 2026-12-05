@@ -47,6 +47,24 @@ def rates():
         json.dump(data, f)
     print('rates', data)
 
+def sf_table(url, col):
+    """ACS table-based summary file (pipe-delimited). Returns {zcta: value} for ZCTA rows."""
+    text = get(url)
+    lines = text.splitlines()
+    head = lines[0].split('|')
+    ig, ic = head.index('GEO_ID'), head.index(col)
+    out = {}
+    for ln in lines[1:]:
+        f = ln.split('|')
+        g = f[ig]
+        if g.startswith('860Z200US'):
+            try:
+                out[g[-5:]] = float(f[ic])
+            except ValueError:
+                pass
+    print('sf', url.rsplit('/', 1)[-1], len(out))
+    return out
+
 def proptax(force=False):
     path = os.path.join(OUT, 'proptax.json')
     if os.path.exists(path) and not force:
@@ -58,24 +76,19 @@ def proptax(force=False):
             pass
     this = datetime.date.today().year
     for year in range(this - 1, this - 5, -1):
-        url = (f'https://api.census.gov/data/{year}/acs/acs5?get=B25103_001E,B25077_001E'
-               '&for=zip%20code%20tabulation%20area:*')
-        try:
-            rows = json.loads(get(url))
-        except Exception as e:
-            print('census', year, 'failed:', e); continue
-        head = rows[0]
-        it, iv, iz = head.index('B25103_001E'), head.index('B25077_001E'), head.index('zip code tabulation area')
         z = {}
-        for r in rows[1:]:
-            try:
-                tax, val = int(r[it]), int(r[iv])
-            except (TypeError, ValueError):
-                continue
-            if tax > 0 and val >= 20000:
-                z[r[iz]] = [round(tax / val * 100, 2), tax]
+        try:
+            base = f'https://www2.census.gov/programs-surveys/acs/summary_file/{year}/table-based-SF/data/5YRData/'
+            tax = sf_table(base + f'acsdt5y{year}-b25103.dat', 'B25103_E001')
+            val = sf_table(base + f'acsdt5y{year}-b25077.dat', 'B25077_E001')
+            for k, t in tax.items():
+                v = val.get(k)
+                if t and v and t > 0 and v >= 20000:
+                    z[k] = [round(t / v * 100, 2), int(t)]
+        except Exception as e:
+            print('census file', year, 'failed:', e); continue
         if len(z) < 1000:
-            print('census', year, 'too few rows'); continue
+            print('census', year, 'too few rows', len(z)); continue
         with open(path, 'w') as f:
             json.dump({'year': year, 'built': datetime.date.today().isoformat(),
                        'source': f'Census ACS 5-year {year}', 'z': z}, f, separators=(',', ':'))
