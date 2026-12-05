@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/update_data.py
+      - run: python3 scripts/update_data.py || echo "UPDATE_FAILED=1" >> $GITHUB_ENV
         env:
           FORCE_TAX: ${{ inputs.force_tax && '1' || '0' }}
       - name: Commit if changed
@@ -33,3 +33,6 @@ jobs:
           gh api -X POST repos/${{ github.repository }}/pages/builds || true
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Report failure
+        if: env.UPDATE_FAILED == '1'
+        run: exit 1
