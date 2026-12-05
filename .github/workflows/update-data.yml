@@ -1,0 +1,35 @@
+name: Update mortgage data
+on:
+  schedule:
+    - cron: '23 18 * * 4'   # Thursdays after Freddie Mac's noon ET release
+  workflow_dispatch:
+    inputs:
+      force_tax:
+        description: 'Rebuild ZIP property-tax data'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['scripts/update_data.py', '.github/workflows/update-data.yml']
+permissions:
+  contents: write
+  pages: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/update_data.py
+        env:
+          FORCE_TAX: ${{ inputs.force_tax && '1' || '0' }}
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mortgage/data
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "Update mortgage data"
+          git push
+          gh api -X POST repos/${{ github.repository }}/pages/builds || true
+        env:
+          GH_TOKEN: ${{ github.token }}

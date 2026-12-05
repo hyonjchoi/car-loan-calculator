@@ -73,6 +73,8 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-weight:600}
 .warn{margin:12px 0 0;padding:0;list-style:none;font-size:14px}
 .warn li{padding:8px 10px;background:light-dark(#fff6e5,#2a2110);border-radius:5px;margin-top:6px}
 .note{font-size:13px;color:var(--mute);margin-top:12px}
+.link{border:0;background:none;color:var(--g2);font:600 13px -apple-system,system-ui,sans-serif;padding:6px 2px;min-height:32px;cursor:pointer;text-decoration:underline}
+#scores button{padding:0 10px;font-size:14px}
 .dock{display:none}
 @media(max-width:780px){.dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--g);color:#fff;border:0;font:inherit;text-align:left;cursor:pointer;width:100%}
 .dock b{font-size:22px}.dock small{display:block;font-size:13px;opacity:.85}.dock .st{font-weight:700;font-size:15px;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.18);white-space:nowrap}
@@ -92,14 +94,18 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}}
     <h2>집과 융자</h2>
     <div class="fields">
       <div class="full"><label for="price">집값</label><div class="inp"><span>$</span><input id="price" inputmode="decimal"></div></div>
-      <div class="full"><label for="down">다운페이</label><div class="inp"><span>$</span><input id="down" inputmode="decimal"></div><p class="hint" id="downHint"></p></div>
-      <div><label for="rate">연이율</label><div class="inp"><input id="rate" inputmode="decimal"><span>%</span></div></div>
-      <div><label for="hoa">HOA (월)</label><div class="inp"><span>$</span><input id="hoa" inputmode="decimal"></div></div>
+      <div><label for="down">다운페이 ($)</label><div class="inp"><span>$</span><input id="down" inputmode="decimal"></div></div>
+      <div><label for="downPct">다운페이 (%)</label><div class="inp"><input id="downPct" inputmode="decimal"><span>%</span></div></div>
+      <p class="hint full" id="downHint" style="margin-top:-6px"></p>
+      <div class="full"><label for="rate">연이율</label><div class="inp"><input id="rate" inputmode="decimal"><span>%</span></div><p class="hint" id="rateHint"></p></div>
       <div class="full"><label id="yrL">기간</label><div class="chips" id="years" role="group" aria-labelledby="yrL"></div></div>
       <div class="full"><label id="typeL">융자 종류</label><div class="chips" id="types" role="group" aria-labelledby="typeL"></div><p class="hint" id="typeHint"></p></div>
+      <div class="full"><label for="zip">동네 ZIP 코드 또는 주소</label><div class="inp"><input id="zip" placeholder="예: 30097 또는 주소" autocomplete="postal-code" style="font-weight:400"></div><p class="hint" id="zipHint">ZIP 코드를 넣으면 그 동네 평균 재산세율이 자동으로 들어가요.</p></div>
       <div><label for="tax">재산세 (연, 집값 대비)</label><div class="inp"><input id="tax" inputmode="decimal"><span>%</span></div></div>
       <div><label for="ins">주택 보험 (연)</label><div class="inp"><span>$</span><input id="ins" inputmode="decimal"></div></div>
-      <div class="full" id="pmiBox"><label for="pmi">PMI (연, 융자액 대비)</label><div class="inp"><input id="pmi" inputmode="decimal"><span>%</span></div><p class="hint">다운페이 20% 미만일 때만 붙어요. 신용점수에 따라 보통 0.3~1.5%.</p></div>
+      <div class="full"><label for="hoa">HOA (월)</label><div class="inp"><span>$</span><input id="hoa" inputmode="decimal"></div></div>
+      <div class="full"><label id="scL">신용점수</label><div class="chips" id="scores" role="group" aria-labelledby="scL"></div></div>
+      <div class="full" id="pmiBox"><label for="pmi">PMI (연, 융자액 대비)</label><div class="inp"><input id="pmi" inputmode="decimal"><span>%</span></div><p class="hint" id="pmiHint"></p></div>
     </div>
   </section>
 
@@ -140,7 +146,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}}
     <p class="note">다운페이 금액·이율·세금 조건은 그대로 두고 계산했어요.</p>
   </section>
 
-  <p class="note">예상치일 뿐 승인 확정이 아니에요. 실제 승인은 신용점수, 예비자금, 고용 기간, 자동심사(DU/LP) 결과에 따라 달라져요. 기준: 일반(Conventional) 28/36%, 보통 최대 45%, 조건 좋으면 50%까지 · FHA 31/43%, 자동심사로 약 57%까지 · VA 41% 기준, 넘으면 잔여소득 심사. 2027년 일반 융자 한도 $855,400.</p>
+  <p class="note">예상치일 뿐 승인 확정이 아니에요. 실제 승인은 신용점수, 예비자금, 고용 기간, 자동심사(DU/LP) 결과에 따라 달라져요. 기준: 일반(Conventional) 28/36%, 보통 최대 45%, 조건 좋으면 50%까지 · FHA 31/43%, 자동심사로 약 57%까지 · VA 41% 기준, 넘으면 잔여소득 심사. 2027년 일반 융자 한도 $855,400. 금리는 Freddie Mac 주간 평균(매주 목요일 자동 갱신), 재산세는 Census ACS 동네별 평균 실효세율, PMI는 신용점수·LTV별 일반적인 요율표로 계산한 예상치예요.</p>
 </div>
 </div>
 </main>
@@ -155,12 +161,18 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const num=v=>{const x=parseFloat(String(v).replace(/[^0-9.]/g,''));return isFinite(x)?x:0};
 const pmt=(P,r,n)=>P<=0?0:r===0?P/n:P*r/(1-Math.pow(1+r,-n));
 const CONF=855400;
+const SCORES=['760+','740–759','720–739','700–719','680–699','660–679','640–659','620–639','620 미만'];
+const SCV=[760,740,720,700,680,660,640,620,600];
+const PMI=[[.58,.70,.87,1.03,1.26,1.53,1.71,1.86],[.41,.49,.61,.73,.89,1.12,1.28,1.45],[.30,.36,.45,.54,.66,.82,.95,1.07],[.19,.22,.27,.32,.40,.50,.58,.67]];
+const pmiFor=(ltv,sc)=>ltv<=.8?0:PMI[ltv>.95?0:ltv>.9?1:ltv>.85?2:3][Math.min(7,sc)];
+let RT=null,TAXZ=null,taxInfo='';
+const rateFor=y=>RT?+(y===15?RT.r15:y===30?RT.r30:(RT.r15+RT.r30)/2).toFixed(2):null;
 const TYPES={
   conv:{name:'일반 (Conventional)',minDown:.03,front:.28,std:.36,max:.45,stretch:.50,hint:'최소 다운 3%. 20% 미만이면 PMI가 붙어요.'},
   fha:{name:'FHA',minDown:.035,front:.31,std:.43,max:.50,stretch:.5699,hint:'최소 다운 3.5%. 선불 보험료 1.75%(융자에 포함)와 연 0.55% 보험료가 붙어요.'},
   va:{name:'VA (군인·재향군인)',minDown:0,front:null,std:.41,max:.50,stretch:.55,hint:'다운 0%도 가능, 월 보험료 없음. 펀딩 수수료(첫 사용 1.25~2.15%)를 융자에 포함해 계산해요.'}
 };
-const DEF={price:400000,down:40000,rate:6.5,years:30,type:'conv',tax:1.0,ins:2000,hoa:0,pmi:0.5,income:120000,
+const DEF={price:400000,down:40000,downPct:10,downMode:'amt',rateAuto:true,taxAuto:false,pmiAuto:true,score:1,zip:'',rate:6.5,years:30,type:'conv',tax:1.0,ins:2000,hoa:0,pmi:0.5,income:120000,
   debts:[{n:'자동차 할부',a:450},{n:'신용카드',a:100},{n:'학자금',a:0}]};
 let S=JSON.parse(JSON.stringify(DEF));
 const F=['price','down','rate','hoa','tax','ins','pmi','income'];
@@ -169,7 +181,7 @@ const money=['price','down','hoa','ins','income'];
 function cost(price,s){
   const t=TYPES[s.type],down=Math.min(s.down,price),base=Math.max(0,price-down),dp=price>0?down/price:0;
   let loan=base,mi=0,upfront=0;
-  if(s.type==='conv'){if(dp<.2)mi=base*s.pmi/100/12}
+  if(s.type==='conv'){const pr=s.pmiAuto?pmiFor(price>0?base/price:0,s.score):s.pmi;if(dp<.2)mi=base*pr/100/12}
   else if(s.type==='fha'){upfront=base*.0175;loan=base+upfront;mi=base*.0055/12}
   else{const ff=dp<.05?.0215:dp<.10?.015:.0125;upfront=base*ff;loan=base+upfront}
   const pi=pmt(loan,s.rate/100/12,s.years*12),tax=price*s.tax/100/12,ins=s.ins/12;
@@ -182,12 +194,49 @@ function chips(){
   $('types').innerHTML=Object.entries(TYPES).map(([k,t])=>`<button type="button" data-t="${k}" aria-pressed="${k===S.type}">${({conv:'일반',fha:'FHA',va:'VA'})[k]}</button>`).join('');
   $('typeHint').textContent=TYPES[S.type].hint;
   $('pmiBox').style.display=S.type==='conv'?'':'none';
+  $('scores').innerHTML=SCORES.map((l,i)=>`<button type="button" data-s="${i}" aria-pressed="${i===S.score}">${l}</button>`).join('');
 }
 function debtsUI(){
   $('debts').innerHTML=S.debts.map((d,i)=>`<div class="debt"><div class="inp"><input data-i="${i}" data-k="n" value="${esc(d.n)}" aria-label="부채 이름" style="font-weight:400"></div><div class="inp"><span>$</span><input data-i="${i}" data-k="a" inputmode="decimal" value="${d.a?d.a.toLocaleString('en-US'):''}" placeholder="0" aria-label="${esc(d.n)} 월 납입액"></div><button class="x" type="button" data-del="${i}" aria-label="삭제">×</button></div>`).join('');
 }
 
+function sync(){
+  const ae=document.activeElement;
+  if(S.downMode==='pct')S.down=S.price*S.downPct/100;else S.downPct=S.price>0?S.down/S.price*100:0;
+  if(ae!==$('downPct'))$('downPct').value=+S.downPct.toFixed(2);
+  if(S.downMode==='pct'&&ae!==$('down'))$('down').value=Math.round(S.down).toLocaleString('en-US');
+  if(S.rateAuto&&RT){S.rate=rateFor(S.years);if(ae!==$('rate'))$('rate').value=S.rate}
+  const ltv=S.price>0?Math.max(0,S.price-S.down)/S.price:0;
+  if(S.pmiAuto){S.pmi=pmiFor(ltv,S.score);if(ae!==$('pmi'))$('pmi').value=S.pmi}
+  const ex=RT?`${RT.date.slice(5).replace('-','/')} 기준`:'';
+  $('rateHint').innerHTML=!RT?'요즘 시세를 아직 못 불러왔어요. 인터넷이 연결되면 자동으로 들어가요.'
+    :S.rateAuto?`요즘 평균 시세 (${ex}, Freddie Mac 주간 조사). 실제 금리는 신용점수·포인트에 따라 달라요.`
+    :`직접 입력함 · <button type="button" class="link" data-act="rate">요즘 시세 ${rateFor(S.years)}% 넣기</button>`;
+  $('pmiHint').innerHTML=S.pmiAuto?(ltv<=.8?'다운페이 20% 이상이라 PMI가 없어요.':`자동 계산: 신용 ${SCORES[S.score]} · LTV ${(ltv*100).toFixed(1)}% 기준 예상 요율`)
+    :`직접 입력함 · <button type="button" class="link" data-act="pmi">자동 계산으로</button>`;
+  $('zipHint').innerHTML=taxInfo||(S.zip?'':'ZIP 코드를 넣으면 그 동네 평균 재산세율이 자동으로 들어가요.');
+}
+async function loadRates(){
+  try{const r=await fetch('data/rates.json',{cache:'no-store'});if(!r.ok)throw 0;RT=await r.json();try{localStorage.setItem('mortgageRates',JSON.stringify(RT))}catch(e){}}
+  catch(e){try{RT=JSON.parse(localStorage.getItem('mortgageRates'))}catch(_){}}
+  render();
+}
+async function lookupZip(apply){
+  const m=String(S.zip).match(/\b(\d{5})(?:-\d{4})?\b/);
+  if(!m){taxInfo=S.zip?'5자리 ZIP 코드가 들어 있어야 해요.':'';render();return}
+  const z=m[1];
+  try{
+    if(!TAXZ){taxInfo='동네 재산세 자료를 불러오는 중…';render();const r=await fetch('data/proptax.json');if(!r.ok)throw 0;TAXZ=await r.json()}
+    const v=TAXZ.z[z];
+    if(!v){taxInfo=`ZIP ${z}의 자료가 없어요. 재산세율을 직접 넣어 주세요.`;render();return}
+    if(apply||S.taxAuto){S.tax=v[0];S.taxAuto=true;$('tax').value=v[0]}
+    taxInfo=S.taxAuto?`ZIP ${z} 평균 실효세율 ${v[0]}% · 중간 재산세 연 ${usd(v[1])} (${esc(TAXZ.source)}). 홈스테드 면제 등에 따라 달라요.`
+      :`직접 입력함 · <button type="button" class="link" data-act="tax">ZIP ${z} 평균 ${v[0]}% 넣기</button>`;
+  }catch(e){taxInfo='재산세 자료를 불러오지 못했어요. 인터넷 연결을 확인하거나 직접 넣어 주세요.'}
+  render();
+}
 function render(){
+  sync();
   const c=cost(S.price,S),t=c.t;
   const D=S.debts.reduce((a,d)=>a+(+d.a||0),0),I=S.income/12;
   $('downHint').textContent=`집값의 ${pct(c.dp)} · 융자 원금 ${usd(c.base)}`;
@@ -234,6 +283,8 @@ function render(){
   if(c.dp<t.minDown)w.push(`${t.name}은 다운페이가 최소 ${pct(t.minDown)}(${usd(S.price*t.minDown)})여야 해요.`);
   if(S.type==='conv'&&c.loan>CONF)w.push(`융자액이 2027년 일반 융자 한도 ${usd(CONF)}를 넘어 점보 융자예요. 보통 부채비율 43% 이하, 다운페이 10~20% 이상을 요구해요.`);
   if(S.type==='fha'&&c.base>541287)w.push('FHA 한도는 카운티마다 달라요 (2026년 최저 $541,287). 집이 있는 카운티 한도를 확인하세요.');
+  if(S.type==='conv'&&S.score>=8)w.push('일반 융자는 보통 신용점수 620 이상이 필요해요. FHA를 확인해 보세요.');
+  if(S.type==='fha'&&S.score>=8)w.push('FHA는 신용점수 580 이상이면 3.5% 다운, 500~579면 10% 다운이 필요해요.');
   if(D>0&&S.debts.some(d=>/자동차|car/i.test(d.n)&&d.a>0))w.push('자동차 할부가 10개월 이내로 끝나면 부채에서 빼 주는 경우가 많아요.');
   $('warns').innerHTML=w.map(x=>`<li>${x}</li>`).join('');
 
@@ -248,9 +299,20 @@ function render(){
 
 function save(){try{localStorage.setItem('mortgage',JSON.stringify(S))}catch(e){}}
 function fill(){
-  F.forEach(k=>{$(k).value=money.includes(k)?S[k].toLocaleString('en-US'):String(S[k])});
+  F.forEach(k=>{$(k).value=money.includes(k)?Math.round(S[k]).toLocaleString('en-US'):String(S[k])});
+  $('zip').value=S.zip||'';taxInfo='';
   chips();debtsUI();render();
 }
+$('rate').addEventListener('input',()=>{S.rateAuto=false});
+$('pmi').addEventListener('input',()=>{S.pmiAuto=false});
+$('down').addEventListener('input',()=>{S.downMode='amt'});
+$('tax').addEventListener('input',()=>{if(S.taxAuto){S.taxAuto=false;S.tax=num($('tax').value);lookupZip(false)}});
+$('downPct').addEventListener('input',()=>{S.downMode='pct';S.downPct=Math.min(100,num($('downPct').value));render()});
+$('downPct').addEventListener('blur',()=>{$('downPct').value=+S.downPct.toFixed(2)});
+let zt;$('zip').addEventListener('input',()=>{S.zip=$('zip').value;clearTimeout(zt);zt=setTimeout(()=>lookupZip(true),350)});
+$('scores').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.score=+b.dataset.s;chips();render()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='rate')S.rateAuto=true;if(a==='pmi')S.pmiAuto=true;if(a==='tax'){S.taxAuto=true;lookupZip(true);return}render()});
 F.forEach(k=>{
   $(k).addEventListener('input',()=>{S[k]=num($(k).value);render()});
   $(k).addEventListener('blur',()=>{if(money.includes(k))$(k).value=S[k].toLocaleString('en-US')});
@@ -265,7 +327,7 @@ $('dock').addEventListener('click',()=>document.querySelector('.result').scrollI
 $('reset').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(DEF));fill()});
 
 try{const o=JSON.parse(localStorage.getItem('mortgage'));if(o&&o.debts&&TYPES[o.type])S=Object.assign(JSON.parse(JSON.stringify(DEF)),o)}catch(e){}
-fill();
+fill();loadRates();if(S.zip)lookupZip(false);
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 }
 </script>
